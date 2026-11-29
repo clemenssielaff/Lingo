@@ -28,8 +28,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       libxcursor1 libxfixes3 libxkbcommon0 libgl1 libegl1 libgles2 \
       libfontconfig1 libfreetype6 libglib2.0-0 libnss3 libnspr4 \
       libdrm2 libgbm1 libasound2t64 \
+      # C++ devtools
+      cmake ninja-build clang-20 lldb-20 clangd-20 clang-format-20 \
+      # Command-line tools for the agents
+      ripgrep jq patch fd-find fzf tree universal-ctags \
     && fc-cache -f \
     && rm -rf /var/lib/apt/lists/*
+
+# Fix links
+ RUN ln -s /usr/bin/clangd-20 /usr/bin/clangd \
+  && ln -s /usr/bin/lldb-dap-20 /usr/bin/lldb-dap \
+  && ln -s /usr/bin/clang-20 /usr/bin/c++ \
+  && ln -s /usr/bin/fdfind /usr/local/bin/fd
 
 ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 ENV ANDROID_HOME=/opt/android-sdk
@@ -81,6 +91,14 @@ ENV XDG_RUNTIME_DIR=/tmp/runtime-ubuntu
 # ADB_SERVER_SOCKET wird absichtlich nicht hartkodiert; bei Bedarf setzt
 # scripts/run-devcontainer.sh (LINGO_USE_HOST_ADB=1) die Variable als -e.
 WORKDIR /workspace
+
+# Install uv
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+ENV PATH="/home/ubuntu/.local/bin/:${PATH}"
+
+# Install vibe and make sure that the config mount directory exists
+RUN uv tool install mistral-vibe \
+ && mkdir -p /home/ubuntu/.vibe
 
 # Im Container: `studio` startet Android Studio, `./gradlew installDebug` baut & installiert.
 CMD ["bash"]

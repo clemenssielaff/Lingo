@@ -52,6 +52,7 @@ args=(
   -v lingo-studio-share:/home/ubuntu/.local/share/Google
   -v lingo-android-home:/home/ubuntu/.android
   -v lingo-jetbrains-cache:/home/ubuntu/.cache/JetBrains
+  -v "$PWD/.vibe":/home/ubuntu/.vibe
   --userns=keep-id
   --group-add keep-groups
 )
